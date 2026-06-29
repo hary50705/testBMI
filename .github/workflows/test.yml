@@ -1,0 +1,29 @@
+name: Run BMI Tests
+
+on:
+  push:
+    branches:
+      - main   # 或你要監控的分支
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 取出程式碼
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2. 安裝 Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # 3. 安裝依賴
+      - name: Install dependencies
+        run: npm install
+
+      # 4. 執行測試
+      - name: Run tests
+        run: npm test
