@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI 計算程式</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #eef6ff, #f7fbf2);
+      color: #24313f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: min(100%, 420px);
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 16px 36px rgba(38, 58, 77, 0.16);
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      text-align: center;
+      color: #1f3a5f;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      text-align: center;
+      color: #637083;
+      font-size: 15px;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 8px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #c8d4df;
+      border-radius: 6px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: #2f80ed;
+      box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.16);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .calculate {
+      background: #2f80ed;
+      color: #ffffff;
+    }
+
+    .reset {
+      background: #e8edf3;
+      color: #344256;
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 8px;
+      background: #f4f8fb;
+      border: 1px solid #dce7ef;
+      text-align: center;
+      display: none;
+    }
+
+    .bmi-number {
+      margin: 0 0 8px;
+      font-size: 34px;
+      font-weight: 800;
+      color: #1f3a5f;
+    }
+
+    .bmi-status {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .message {
+      margin: 10px 0 0;
+      color: #637083;
+      line-height: 1.5;
+    }
+
+    .error {
+      margin-top: 14px;
+      color: #c0392b;
+      text-align: center;
+      font-weight: 700;
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>BMI 計算程式</h1>
+    <p class="subtitle">輸入身高與體重，快速查看 BMI 數值。</p>
+
+    <label for="height">身高（公分）</label>
+    <input type="number" id="height" min="1" step="0.1" placeholder="例如：170">
+
+    <label for="weight">體重（公斤）</label>
+    <input type="number" id="weight" min="1" step="0.1" placeholder="例如：65">
+
+    <div class="buttons">
+      <button class="calculate" type="button" id="calculateBtn">計算 BMI</button>
+      <button class="reset" type="button" id="resetBtn">清除</button>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <section class="result" id="result">
+      <p class="bmi-number" id="bmiNumber"></p>
+      <p class="bmi-status" id="bmiStatus"></p>
+      <p class="message" id="message"></p>
+    </section>
+  </main>
+
+  <script>
+    const heightInput = document.getElementById("height");
+    const weightInput = document.getElementById("weight");
+    const calculateBtn = document.getElementById("calculateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const error = document.getElementById("error");
+    const result = document.getElementById("result");
+    const bmiNumber = document.getElementById("bmiNumber");
+    const bmiStatus = document.getElementById("bmiStatus");
+    const message = document.getElementById("message");
+
+    function getBmiCategory(bmi) {
+      if (bmi < 18.5) {
+        return {
+          status: "體重過輕",
+          message: "可以留意營養攝取與作息，必要時諮詢專業建議。"
+        };
+      }
+
+      if (bmi < 24) {
+        return {
+          status: "健康體位",
+          message: "目前 BMI 位於健康範圍，請繼續保持良好生活習慣。"
+        };
+      }
+
+      if (bmi < 27) {
+        return {
+          status: "體重過重",
+          message: "可以從飲食均衡與規律運動開始調整。"
+        };
+      }
+
+      return {
+        status: "肥胖",
+        message: "建議留意健康狀態，並可尋求醫師或營養師協助。"
+      };
+    }
+
+    function calculateBmi() {
+      const height = Number(heightInput.value);
+      const weight = Number(weightInput.value);
+
+      error.textContent = "";
+      result.style.display = "none";
+
+      if (!height || !weight || height <= 0 || weight <= 0) {
+        error.textContent = "請輸入正確的身高與體重。";
+        return;
+      }
+
+      const heightInMeters = height / 100;
+      const bmi = weight / (heightInMeters * heightInMeters);
+      const category = getBmiCategory(bmi);
+
+      bmiNumber.textContent = bmi.toFixed(1);
+      bmiStatus.textContent = category.status;
+      message.textContent = category.message;
+      result.style.display = "block";
+    }
+
+    function resetForm() {
+      heightInput.value = "";
+      weightInput.value = "";
+      error.textContent = "";
+      result.style.display = "none";
+      heightInput.focus();
+    }
+
+    calculateBtn.addEventListener("click", calculateBmi);
+    resetBtn.addEventListener("click", resetForm);
+
+    [heightInput, weightInput].forEach((input) => {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          calculateBmi();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
